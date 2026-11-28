@@ -7,7 +7,28 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
-        <p>Form</p>
+        <form method="post" id="form1">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="text-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-group">
+                {{ form.systolic.label_tag }}
+                {{ form.systolic }}
+                <span class="text-danger">{{ form.systolic.errors }}</span>
+            </div>
+
+            <div class="form-group">
+                {{ form.diastolic.label_tag }}
+                {{ form.diastolic }}
+                <span class="text-danger">{{ form.diastolic.errors }}</span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Submit" class="btn btn-default" />
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}
