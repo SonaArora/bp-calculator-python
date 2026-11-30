@@ -28,6 +28,12 @@
             <div class="form-group">
                 <input type="submit" value="Submit" class="btn btn-default" />
             </div>
+
+            {% if category %}
+            <div class="form-group">
+                <strong>Category:</strong> {{ category }}
+            </div>
+            {% endif %}
         </form>
     </div>
 </div>

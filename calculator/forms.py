@@ -26,3 +26,19 @@ class BloodPressureForm(forms.Form):
             "max_value": "Invalid Diastolic Value",
         },
     )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        systolic = cleaned_data.get("systolic")
+        diastolic = cleaned_data.get("diastolic")
+
+        if (
+            systolic is not None
+            and diastolic is not None
+            and systolic <= diastolic
+        ):
+            raise forms.ValidationError(
+                "Systolic must be greater than Diastolic"
+            )
+
+        return cleaned_data
