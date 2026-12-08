@@ -6,4 +6,6 @@ db.sqlite3
 .pytest_cache/
 .coverage
 htmlcov/
+coverage.xml
+.tox/
 staticfiles/
