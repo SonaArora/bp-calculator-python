@@ -16,6 +16,8 @@ jobs:
 
       - name: Check out code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup python
         uses: actions/setup-python@v7
@@ -36,6 +38,11 @@ jobs:
 
       - name: Check code coverage
         run: tox -e coverage
+
+      - name: SonarCloud scan
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Upload coverage report
         if: ${{ !cancelled() }}
