@@ -26,3 +26,8 @@ Feature: Blood pressure category
         When I submit systolic 80 and diastolic 90
         Then I see "Systolic must be greater than Diastolic"
         And no category is shown
+
+    Scenario: A result can be emailed
+        Given I am on calculator page
+        When I submit systolic 150 and diastolic 95
+        Then I see "Do you want to email your result?"
