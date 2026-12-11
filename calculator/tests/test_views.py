@@ -80,3 +80,26 @@ def test_privacy_page(client):
     html = response.content.decode()
     assert response.status_code == 200
     assert 'Privacy Policy' in html
+
+
+def test_email_button_appears_only_after_a_result(client):
+    before = client.get("/").content.decode()
+    after = client.post("/", {"systolic": 150, "diastolic": 95})
+
+    assert 'name="email"' not in before
+    assert 'name="email"' in after.content.decode()
+
+
+def test_email_button_opens_email_draft(client):
+    data = {"systolic": 150, "diastolic": 95, "email": "Email"}
+    response = client.post("/", data)
+
+    assert response.status_code == 302
+    assert response["Location"].startswith("mailto:")
+
+
+def test_email_button_rejects_empty_fields(client):
+    response = client.post("/", {"email": "Email"})
+
+    assert response.status_code == 200
+    assert "Invalid Systolic Value" in response.content.decode()

@@ -1,4 +1,6 @@
-from calculator.blood_pressure import BPCategory, categorise
+from calculator.blood_pressure import BPCategory, build_email_link, categorise
+from datetime import datetime
+from urllib.parse import unquote
 
 
 def test_categorise_when_systolic_is_140():
@@ -39,3 +41,14 @@ def test_categorise_when_systolic_is_100_and_diastolic_50():
 
 def test_categorise_when_systolic_is_130_and_diastolic_50():
     assert categorise(130, 50) == BPCategory.PRE_HIGH
+
+
+def test_email_link():
+    now = datetime.now().astimezone()
+    link = build_email_link(130, 70, BPCategory.PRE_HIGH)
+    text = unquote(link)
+
+    assert link.startswith("mailto:?subject=")
+    assert f"On {now:%d %B %Y}" in text
+    assert "my reading was 130/70 mmHg" in text
+    assert "Pre-High Blood Pressure" in text
