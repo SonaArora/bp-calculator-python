@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.tox
+.pytest_cache
+**/__pycache__
+**/*.py[cod]
+db.sqlite3
+staticfiles
+htmlcov
+coverage.xml
+.coverage
+.env
+.scannerwork
