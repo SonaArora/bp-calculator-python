@@ -34,25 +34,8 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 }
 
 // --- Hosting ---
-resource containerEnv 'Microsoft.App/managedEnvironments@2025-01-01' = {
+resource containerEnv 'Microsoft.App/managedEnvironments@2025-01-01' existing = {
   name: '${prefix}-env'
-  location: location
-  properties: {
-    appLogsConfiguration: {
-      destination: 'log-analytics'
-      logAnalyticsConfiguration: {
-        customerId: logs.properties.customerId
-        sharedKey: logs.listKeys().primarySharedKey
-      }
-    }
-    environmentMode: 'WorkloadProfiles'
-    workloadProfiles: [
-      {
-        name: 'Consumption'
-        workloadProfileType: 'Consumption'
-      }
-    ]
-  }
 }
 
 var apps = [
