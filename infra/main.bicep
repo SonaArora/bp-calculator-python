@@ -45,6 +45,12 @@ resource containerEnv 'Microsoft.App/managedEnvironments@2025-01-01' = {
         sharedKey: logs.listKeys().primarySharedKey
       }
     }
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
   }
 }
 
@@ -58,6 +64,7 @@ resource containerApps 'Microsoft.App/containerApps@2025-01-01' = [for item in a
   location: location
   properties: {
     managedEnvironmentId: containerEnv.id
+    workloadProfileName: 'Consumption'
     configuration: {
       activeRevisionsMode: item.revisionsMode
       ingress: {
