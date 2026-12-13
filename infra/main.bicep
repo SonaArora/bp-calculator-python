@@ -45,6 +45,7 @@ resource containerEnv 'Microsoft.App/managedEnvironments@2025-01-01' = {
         sharedKey: logs.listKeys().primarySharedKey
       }
     }
+    environmentMode: 'WorkloadProfiles'
     workloadProfiles: [
       {
         name: 'Consumption'
