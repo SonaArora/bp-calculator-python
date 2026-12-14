@@ -122,3 +122,51 @@ jobs:
         run: |
           az containerapp show --name bp-qa --resource-group rg-bp-calculator \
             --query properties.configuration.ingress.fqdn -o tsv
+            
+  deploy-prod:
+    name: Deploy to production (blue/green)
+    needs: deploy-qa
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Log in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy green revision (no traffic)
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt
+          SUFFIX="${GITHUB_SHA::7}"
+          BLUE=$(az containerapp ingress show -n bp-prod -g rg-bp-calculator \
+            --query 'traffic[?weight==`100`].revisionName | [0]' -o tsv)
+          echo "BLUE=$BLUE" >> "$GITHUB_ENV"
+          echo "GREEN=bp-prod--$SUFFIX" >> "$GITHUB_ENV"
+          az containerapp update -n bp-prod -g rg-bp-calculator \
+            --image "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" \
+            --revision-suffix "$SUFFIX"
+          az containerapp revision label remove -n bp-prod -g rg-bp-calculator --label green || true
+          az containerapp revision label add -n bp-prod -g rg-bp-calculator \
+            --label green --revision "bp-prod--$SUFFIX"
+
+      - name: Smoke test the green revision
+        run: |
+          FQDN=$(az containerapp show -n bp-prod -g rg-bp-calculator \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          DOMAIN="${FQDN#bp-prod.}"
+          curl -fsS -o /dev/null --retry 10 --retry-delay 6 --retry-all-errors \
+            "https://bp-prod---green.${DOMAIN}"
+
+      - name: Switch traffic to green
+        run: |
+          az containerapp ingress traffic set -n bp-prod -g rg-bp-calculator \
+            --revision-weight "$GREEN=100"
+          az containerapp revision label remove -n bp-prod -g rg-bp-calculator --label blue || true
+          az containerapp revision label add -n bp-prod -g rg-bp-calculator \
+            --label blue --revision "$BLUE"            
