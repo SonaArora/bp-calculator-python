@@ -125,7 +125,7 @@ jobs:
             
   deploy-prod:
     name: Deploy to production (blue/green)
-    needs: [deploy-qa, e2e-qa]
+    needs: [deploy-qa, e2e-qa, zap-qa]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
@@ -194,3 +194,18 @@ jobs:
 
       - name: Run E2E tests
         run: pytest -c e2e/pytest.ini e2e --base-url "https://bp-qa.wittyground-3dd1dfe1.francecentral.azurecontainerapps.io"
+    
+  zap-qa:
+    name: Security scan (ZAP) on QA
+    needs: deploy-qa
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: "https://bp-qa.wittyground-3dd1dfe1.francecentral.azurecontainerapps.io"
+          allow_issue_writing: false
+          fail_action: false
