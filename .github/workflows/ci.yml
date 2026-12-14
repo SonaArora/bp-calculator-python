@@ -125,7 +125,7 @@ jobs:
             
   deploy-prod:
     name: Deploy to production (blue/green)
-    needs: deploy-qa
+    needs: [deploy-qa, e2e-qa]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
