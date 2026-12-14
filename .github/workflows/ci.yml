@@ -169,4 +169,28 @@ jobs:
             --revision-weight "$GREEN=100"
           az containerapp revision label remove -n bp-prod -g rg-bp-calculator --label blue || true
           az containerapp revision label add -n bp-prod -g rg-bp-calculator \
-            --label blue --revision "$BLUE"            
+            --label blue --revision "$BLUE"
+
+  e2e-qa:
+    name: E2E tests (Playwright) on QA
+    needs: deploy-qa
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install Playwright
+        run: |
+          python -m pip install -r e2e-requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: pytest -c e2e/pytest.ini e2e --base-url "https://bp-qa.wittyground-3dd1dfe1.francecentral.azurecontainerapps.io"
