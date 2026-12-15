@@ -90,6 +90,12 @@ def test_email_button_appears_only_after_a_result(client):
     assert 'name="email"' in after.content.decode()
 
 
+def test_email_button_opens_in_new_tab(client):
+    response = client.post("/", {"systolic": 150, "diastolic": 95})
+
+    assert 'formtarget="_blank"' in response.content.decode()
+
+
 def test_email_button_opens_email_draft(client):
     data = {"systolic": 150, "diastolic": 95, "email": "Email"}
     response = client.post("/", data)
